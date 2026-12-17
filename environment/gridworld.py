@@ -18,14 +18,14 @@ class GridWorld:
 
         self.reset()
 
-    def reset(self):
-        self.state = self.start_pos
+    def reset(self, start_pos=None):
+        self.curr_pos = self.start_pos if start_pos is None else start_pos
         self.steps = 0
 
-        return self.state 
+        return self.curr_pos 
 
-    def move_to_next_state(self, state, action):
-        row, col = state 
+    def move_by_action(self, curr_pos, action):
+        row, col = curr_pos 
         row_change, col_change = self.actions[action]
 
         new_row = np.clip(row + row_change, 0, self.size - 1)
@@ -40,29 +40,29 @@ class GridWorld:
         if state == self.goal_pos:
             return state, 0, True
 
-        next_state = self.move_to_next_state(state, action)
-        reward = self.get_reward(next_state)
+        next_pos = self.move_by_action(state, action)
+        reward = self.get_reward(next_pos)
 
-        is_done = next_state == self.goal_pos
+        is_done = next_pos == self.goal_pos
 
-        return next_state, reward, is_done
+        return next_pos, reward, is_done
 
     def step(self, action):
-        next_state, reward, is_done = self.do_transition(self.state, action)
+        next_pos, reward, is_done = self.do_transition(self.curr_pos, action)
 
-        self.state = next_state
+        self.curr_pos = next_pos
         self.steps += 1
 
         reached_limit = self.steps >= self.max_steps and not is_done
         is_finish = is_done or reached_limit
 
-        return self.state, reward, is_finish
+        return self.curr_pos, reward, is_finish
 
     def render(self):
         grid = np.full((self.size, self.size), ".", dtype=str)
 
         grid[self.goal_pos] = "G"
-        grid[self.state] = "A"
+        grid[self.curr_pos] = "A"
 
         for row in grid:
             print(" ".join(row))
